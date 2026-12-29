@@ -418,6 +418,73 @@ namespace Redline
         }
     }
 
+    // A throttle bar from 0 to 100. Click it, drag it, or use the arrow keys.
+    class Throttle : Slider
+    {
+        const double Bar = 190;
+        public event Action Moved, Done; // while it moves, and when you let go
+
+        public Throttle(string name, int value)
+        {
+            Template = null;
+            Minimum = 0;
+            Maximum = 100;
+            SmallChange = 5;
+            LargeChange = 10;
+            Value = value;
+            Width = Bar + 62;
+            Height = 30;
+            Cursor = Cursors.Hand;
+            FocusVisualStyle = null;
+            VerticalAlignment = VerticalAlignment.Center;
+            AutomationProperties.SetName(this, name);
+        }
+
+        void To(MouseEventArgs e) { Value = Math.Round(Math.Max(0, Math.Min(1, (e.GetPosition(this).X - 1) / Bar)) * 20) * 5; }
+
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e) { Focus(); CaptureMouse(); To(e); e.Handled = true; }
+        protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); if (IsMouseCaptured) To(e); }
+        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+        {
+            if (!IsMouseCaptured) return;
+            ReleaseMouseCapture();
+            e.Handled = true;
+            if (Done != null) Done();
+        }
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            base.OnKeyUp(e);
+            bool moves = e.Key == Key.Left || e.Key == Key.Right || e.Key == Key.Up || e.Key == Key.Down || e.Key == Key.Home || e.Key == Key.End || e.Key == Key.PageUp || e.Key == Key.PageDown;
+            if (moves && Done != null) Done();
+        }
+        protected override void OnValueChanged(double was, double now) { base.OnValueChanged(was, now); InvalidateVisual(); if (Moved != null) Moved(); }
+
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.Property == IsMouseOverProperty || e.Property == IsEnabledProperty || e.Property == IsKeyboardFocusedProperty) InvalidateVisual();
+        }
+
+        protected override void OnRender(DrawingContext d)
+        {
+            double at = Value / 100;
+            Rect r = new Rect(1, 5, Bar, 20);
+            Geometry shape = Race.Cut(r, 7);
+            d.PushOpacity(IsEnabled ? 1 : 0.4);
+            d.DrawRectangle(Look.Clear, null, new Rect(0, 0, Width, Height));
+            d.DrawGeometry(Look.Black, null, shape);
+            d.PushClip(shape);
+            d.DrawRectangle(Look.BtnRed, null, new Rect(r.X, r.Y, r.Width * at, r.Height));
+            for (int i = 1; i < 10; i++) d.DrawRectangle(i / 10.0 < at ? Look.Black : Look.Line, null, new Rect(r.X + r.Width * i / 10 - 0.5, r.Bottom - (i == 5 ? 12 : 6), 1.5, 12));
+            d.Pop();
+            d.DrawGeometry(null, new Pen(IsMouseOver || IsKeyboardFocused ? Look.White : Look.Dim, 1), shape);
+            d.DrawRectangle(Look.White, null, new Rect(Math.Max(0, Math.Min(Bar - 2, r.X + r.Width * at - 2)), 2, 4, 26));
+            FormattedText t = Look.Text(Value.ToString("0") + "%", 14, Look.White, true);
+            d.DrawText(t, new Point(Width - t.Width - 2, (Height - t.Height) / 2));
+            d.Pop();
+        }
+    }
+
     class Tick : CheckBox
     {
         public Tick(string name, bool on)

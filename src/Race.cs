@@ -88,26 +88,45 @@ namespace Redline
     // The engine sound. It was made from math by assets\sound\make-sound.ps1. It is not a recording.
     static class Rev
     {
-        static readonly System.Collections.Generic.Dictionary<string, SoundPlayer> players = new System.Collections.Generic.Dictionary<string, SoundPlayer>();
+        class Ready { public SoundPlayer Player; public int Volume; }
+        static readonly System.Collections.Generic.Dictionary<string, Ready> players = new System.Collections.Generic.Dictionary<string, Ready>();
         public static bool Mute;   // the picture test stays silent
         public static int Count;
         public static string Last;
+
+        // The sound file made louder or quieter. 16 bit samples start after the 44 byte header.
+        public static byte[] Wave(string name, int volume)
+        {
+            byte[] b;
+            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+            using (MemoryStream m = new MemoryStream()) { s.CopyTo(m); b = m.ToArray(); }
+            if (volume == 50) return b;
+            for (int i = 44; i + 1 < b.Length; i += 2)
+            {
+                int v = Math.Max(-32768, Math.Min(32767, (short)(b[i] | b[i + 1] << 8) * volume / 50));
+                b[i] = (byte)v;
+                b[i + 1] = (byte)(v >> 8);
+            }
+            return b;
+        }
 
         // redline.wav is a finished job. limiter.wav is a scan that found something to tune.
         public static void Play(string name = "redline.wav")
         {
             try
             {
-                SoundPlayer player;
-                if (!players.TryGetValue(name, out player))
+                int volume = Math.Max(0, Math.Min(100, Settings.Current.Volume));
+                Ready r;
+                if (!players.TryGetValue(name, out r) || r.Volume != volume)
                 {
-                    player = new SoundPlayer(Assembly.GetExecutingAssembly().GetManifestResourceStream(name));
-                    player.Load();
-                    players[name] = player;
+                    r = new Ready { Player = new SoundPlayer(new MemoryStream(Wave(name, volume))), Volume = volume };
+                    r.Player.Load();
                 }
                 Last = name;
                 Count++;
-                if (!Mute) player.Play();
+                if (!Mute && volume > 0) r.Player.Play();
+                // Swapped after Play, so the old sound is not thrown away while it is still playing.
+                players[name] = r;
             }
             catch (Exception e) { Log.Write("Sound did not play: " + e.Message); }
         }

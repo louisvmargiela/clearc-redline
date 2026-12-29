@@ -619,7 +619,12 @@ namespace Redline
             p.Children.Add(U.Head("SOUND AND MOTION"));
             Switch rev = new Switch("Redline sound", Settings.Current.FinishSound);
             rev.Click += delegate { Settings.Current.FinishSound = rev.IsChecked == true; Settings.Save(); Say("Redline sound" + (rev.IsChecked == true ? ": on." : ": off.")); };
-            p.Children.Add(U.Row(null, "Redline sound", null, "A full pull means the job is done. Stuck on the limiter means it needs a tune.", "It stays quiet while a game on your list is open, and when a job fails or you stop it. Small on and off switches do not make a sound. To change how loud it is, use the Windows volume mixer.", Look.Dim, new Btn("DONE", false, delegate { finish.Run(); Rev.Play(); }) { Size = 12 }, new Btn("LIMITER", false, delegate { Rev.Play("limiter.wav"); }) { Size = 12 }, rev));
+            p.Children.Add(U.Row(null, "Redline sound", null, "A full pull means the job is done. Stuck on the limiter means it needs a tune.", "It stays quiet while a game on your list is open, and when a job fails or you stop it. Small on and off switches do not make a sound.", Look.Dim, new Btn("DONE", false, delegate { finish.Run(); Rev.Play(); }) { Size = 12 }, new Btn("LIMITER", false, delegate { Rev.Play("limiter.wav"); }) { Size = 12 }, rev));
+            Throttle loud = new Throttle("Redline sound volume", Settings.Current.Volume) { IsEnabled = Settings.Current.FinishSound };
+            loud.Moved += delegate { Settings.Current.Volume = (int)loud.Value; Say("Sound volume: " + loud.Value.ToString("0") + "%."); };
+            loud.Done += delegate { Settings.Save(); Rev.Play(); };
+            rev.Click += delegate { loud.IsEnabled = Settings.Current.FinishSound; };
+            p.Children.Add(U.Row(null, "How loud", null, "Slide it and let go to hear it. 50% is the normal sound.", "0% is silent. 100% is twice as strong as normal. It only changes this app, not your games or music.", Look.Dim, loud));
             Switch pass = new Switch("Race past and motion", Settings.Current.Moves);
             pass.Click += delegate { Settings.Current.Motion = pass.IsChecked == true ? "on" : "off"; Settings.Save(); Say("Motion" + (pass.IsChecked == true ? ": on." : ": off.")); };
             p.Children.Add(U.Row(null, "Race past and motion", null, "A car pulls each page in when you change tabs. Every tab has its own run.", "This also moves the flags and the needle. A run lasts about half a second, then nothing is left running. If animations are off in Windows, this starts off too.", Look.Dim, pass));
