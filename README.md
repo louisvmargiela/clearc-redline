@@ -42,7 +42,7 @@ There is also an **Apps** page for startup apps, services and programs, and an *
 
 <h2><img src="images/head-zero-bloat.svg" width="100%" alt="Zero bloat, measured"></h2>
 
-| | ClearC Redline 1.3 |
+| | ClearC Redline |
 |---|---|
 | **Download** | Under 1 MB |
 | **Install** | None. It is one file |
@@ -79,6 +79,7 @@ Many tweak apps turn off your protection or sell tricks that do nothing. We skip
 - **Overclocking has risk.** If you type in your own numbers or skip the test, that is your choice and your risk.
 - **It is new.** It is made for 64-bit Windows 10 and 11, but has only been tested on one Windows 11 PC. The graphics card tune and the admin switches are not fully tested yet.
 - **No cars racing past?** Animations are off in your Windows settings. Turn on **Race past and motion** in the app's Options.
+- **Engine sound too loud or too quiet?** Slide **How loud** in Options, or turn the sound off there.
 - **Protect a folder:** add it in Options, or put a `KEEP-SAFE.txt` next to the app with one folder path per line.
 - **Internet use:** the app goes online only when you run the internet test or open a link. The speed test uses Cloudflare and sends blank filler, never your files.
 
