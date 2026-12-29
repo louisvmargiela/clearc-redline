@@ -98,6 +98,8 @@ public static class Apng {
             $ms += if ($i -eq $files.Count - 1) { 2000 } else { 34 }
         }
     }
-    [Apng]::Make($pics, [int[]]$ms, "$Out\race.png")
+    # Start with the car halfway, so a PC that does not play moving pictures still sees it.
+    $go = @(8..($pics.Count - 1)) + @(0..7); $turn = New-Object 'Collections.Generic.List[byte[]]'; foreach ($i in $go) { $turn.Add($pics[$i]) }
+    [Apng]::Make($turn, [int[]]@($go | ForEach-Object { $ms[$_] }), "$Out\race.png")
     "race.png $([math]::Round((Get-Item "$Out\race.png").Length/1MB,2)) MB, $($pics.Count) frames"
 }
