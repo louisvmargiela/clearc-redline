@@ -198,7 +198,7 @@ namespace Redline
             AutomationProperties.SetName(this, name);
             Click += delegate
             {
-                if (SystemParameters.ClientAreaAnimation) BeginAnimation(WaveProperty, new DoubleAnimation(0.001, 1, TimeSpan.FromMilliseconds(380)) { FillBehavior = FillBehavior.Stop });
+                if (Settings.Current.Moves) BeginAnimation(WaveProperty, new DoubleAnimation(0.001, 1, TimeSpan.FromMilliseconds(380)) { FillBehavior = FillBehavior.Stop });
                 click();
             };
         }

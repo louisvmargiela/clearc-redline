@@ -43,7 +43,7 @@ namespace Redline
             big = score.ToString();
             AutomationProperties.SetName(this, "PC score " + big + (limited ? ", needle in the red, needs a tune" : ", idling, tuned"));
             double rest = !limited ? Idle : score >= 70 ? 8.35 : 8.75;
-            if (!rev || !SystemParameters.ClientAreaAnimation) Ease(rest);
+            if (!rev || !Settings.Current.Moves) Ease(rest);
             else
             {
                 DoubleAnimationUsingKeyFrames a = new DoubleAnimationUsingKeyFrames();
@@ -62,7 +62,7 @@ namespace Redline
 
         void Ease(double to)
         {
-            BeginAnimation(RpmProperty, new DoubleAnimation(to, TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? 500 : 0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            BeginAnimation(RpmProperty, new DoubleAnimation(to, TimeSpan.FromMilliseconds(Settings.Current.Moves ? 500 : 0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         }
 
         static Point On(double c, double r, double rpm)
@@ -212,7 +212,7 @@ namespace Redline
             AutomationProperties.SetName(this, "Gearbox in " + Gear.Name(gear));
             if (gear > 0) Loaded += delegate
             {
-                if (SystemParameters.ClientAreaAnimation) BeginAnimation(AtProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.Stop });
+                if (Settings.Current.Moves) BeginAnimation(AtProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.Stop });
             };
         }
         protected override void OnRender(DrawingContext d)

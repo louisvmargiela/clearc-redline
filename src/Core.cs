@@ -190,6 +190,8 @@ namespace Redline
         public bool GamePausesSearch = true;
         public bool GamePriority = true;
         public bool FinishSound = true;
+        public string Motion = ""; // on, off, or empty for what Windows is set to
+        [System.Web.Script.Serialization.ScriptIgnore] public bool Moves { get { return Motion == "on" || (Motion != "off" && System.Windows.SystemParameters.ClientAreaAnimation); } }
         public string LastSpeed = "";
         public string LastTrim = "";
 

@@ -68,7 +68,7 @@ namespace Redline
 
         public void Run()
         {
-            if (!SystemParameters.ClientAreaAnimation) return;
+            if (!Settings.Current.Moves) return;
             BeginAnimation(AtProperty, new DoubleAnimation(0.001, 1, TimeSpan.FromMilliseconds(1500)) { FillBehavior = FillBehavior.Stop });
         }
 

@@ -616,13 +616,16 @@ namespace Redline
             p.Children.Add(U.Row(null, "Your KEEP-SAFE list", file == null ? U.Badge("NOT FOUND", Look.Amber) : U.Badge("ACTIVE", Look.Red),
                 file == null ? "Put KEEP-SAFE.txt next to this app to protect programs and folders." : "Protects " + (Keep.PathList.Count - 1 - Settings.Current.Excluded.Count) + " places and " + Keep.ProgramList.Count + " programs.", file, Look.Dim,
                 file == null ? null : new Btn("OPEN", false, delegate { Util.OpenAsUser(file); })));
-            p.Children.Add(U.Head("SOUND"));
+            p.Children.Add(U.Head("SOUND AND MOTION"));
             Switch rev = new Switch("Redline sound", Settings.Current.FinishSound);
             rev.Click += delegate { Settings.Current.FinishSound = rev.IsChecked == true; Settings.Save(); Say("Redline sound" + (rev.IsChecked == true ? ": on." : ": off.")); };
             p.Children.Add(U.Row(null, "Redline sound", null, "A full pull means the job is done. Stuck on the limiter means it needs a tune.", "It stays quiet while a game on your list is open, and when a job fails or you stop it. Small on and off switches do not make a sound. To change how loud it is, use the Windows volume mixer.", Look.Dim, new Btn("DONE", false, delegate { finish.Run(); Rev.Play(); }) { Size = 12 }, new Btn("LIMITER", false, delegate { Rev.Play("limiter.wav"); }) { Size = 12 }, rev));
+            Switch pass = new Switch("Race past and motion", Settings.Current.Moves);
+            pass.Click += delegate { Settings.Current.Motion = pass.IsChecked == true ? "on" : "off"; Settings.Save(); Say("Motion" + (pass.IsChecked == true ? ": on." : ": off.")); };
+            p.Children.Add(U.Row(null, "Race past and motion", null, "A car pulls each page in when you change tabs. Every tab has its own run.", "This also moves the flags and the needle. A run lasts about half a second, then nothing is left running. If animations are off in Windows, this starts off too.", Look.Dim, pass));
             p.Children.Add(U.Head("LINKS AND LOG"));
             p.Children.Add(U.Row(null, "Action log", null, "Everything this app did, with the time.", null, null, new Btn("OPEN", false, delegate { Log.Write("Log opened"); Util.OpenAsUser(Log.File); })));
-            p.Children.Add(U.Row(null, "ClearC Discord", null, "The same server the first ClearC links to.", null, null, new Btn("OPEN", false, delegate { Util.OpenAsUser("https://discord.gg/FEyMQQnFM6"); })));
+            p.Children.Add(U.Row(null, "Get help, or report a fake", null, "Opens our page on GitHub. We will never ask for your passwords, codes, account or card info.", "If someone asks for any of that and says they are us, it is a scam.", Look.Dim, new Btn("OPEN", false, delegate { Util.OpenAsUser("https://github.com/louisvmargiela/clearc-redline"); })));
             p.Children.Add(U.Row(null, "Tron script (Reddit)", U.Badge("STRONG STUFF", Look.Amber), "A deep virus cleanup other people made. The first ClearC links to it.", "Only for a badly infected PC. It changes a lot and this app cannot undo it.", Look.Amber, new Btn("OPEN", false, delegate { Util.OpenAsUser("https://www.reddit.com/r/TronScript/"); })));
             p.Children.Add(U.Head("ABOUT"));
             p.Children.Add(U.Row(Mark("redline.png", 64, "ClearC Redline logo"), "ClearC Redline " + System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(2), null, "Free. No ads, no account, no key, no tracking.", "It never runs in the background by itself. Close it and it is gone. Title font: Michroma, by The Michroma Project Authors, free under the SIL Open Font License.\n\nIt only uses the internet when you test your internet or open a link.", Look.Dim));

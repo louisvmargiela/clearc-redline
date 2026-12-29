@@ -19,7 +19,7 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("ClearC Redline")]
 [assembly: AssemblyProduct("ClearC Redline")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 namespace Redline
@@ -74,6 +74,7 @@ namespace Redline
         readonly LiveReader reader = new LiveReader();
         CancellationTokenSource cancel;
         readonly FinishLine finish = new FinishLine();
+        readonly Racer racer = new Racer();
         DateTime began;
         bool busy, autoStarted, autoHeld, reading, hush;
         int quiet;
@@ -201,6 +202,8 @@ namespace Redline
             g.Children.Add(bar);
             Grid.SetRow(body, 2);
             g.Children.Add(body);
+            Grid.SetRow(racer, 2);
+            g.Children.Add(racer);
 
             DockPanel foot = new DockPanel { LastChildFill = true };
             DockPanel.SetDock(busyBar, Dock.Top);
@@ -239,7 +242,7 @@ namespace Redline
         {
             if (id == "registry") { cleanTab = 3; id = "clean"; built.Remove(id); }
             Page p = pages.First(x => x.Id == id);
-            bool moved = PageId != id;
+            bool moved = PageId != id, opened = PageId != null;
             if (!busy && PageId != null && PageId != id) Say("Ready.");
             PageId = id;
             foreach (KeyValuePair<string, NavItem> n in navs) n.Value.Pick(n.Key == id);
@@ -257,7 +260,9 @@ namespace Redline
                 }
             }
             body.Content = built[id];
-            if (moved && SystemParameters.ClientAreaAnimation) body.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(160)));
+            // No race while a job is running, so it can never get in the way of a test.
+            if (moved && opened && !busy && racer.Run(id)) return;
+            if (moved && Settings.Current.Moves) body.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(160)));
         }
 
         void Again() { Go(PageId); }
