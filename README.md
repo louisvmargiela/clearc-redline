@@ -4,6 +4,8 @@
 
 <p align="center"><a href="https://github.com/louisvmargiela/clearc-redline/releases/latest"><img src="images/download.svg" height="58" alt="Download free"></a></p>
 
+<p align="center"><b>Need help or have an idea? <a href="https://discord.gg/TwXh898TuZ">Join the Discord</a></b></p>
+
 <p align="center"><img src="images/race.png" width="760" alt="A white car races across the app and pulls the Clean page in behind it, then a black car with fire out of the exhaust pulls in the KTuning page"></p>
 
 <p align="center"><b>Every tab has its own car.</b> It takes about half a second, and you can turn it off.<br>These are PC tweaks only. The car names are just for fun.</p>
@@ -85,9 +87,11 @@ Many tweak apps turn off your protection or sell tricks that do nothing. We skip
 
 <h2><img src="images/head-get-help.svg" width="100%" alt="Get help"></h2>
 
-Open an [issue](https://github.com/louisvmargiela/clearc-redline/issues) and say what happened. Anyone can read issues, so keep private info out of them.
+**[Join the ClearC Redline Discord](https://discord.gg/TwXh898TuZ)** and ask in the **help** channel. You can also share ideas and your before and after there.
 
-A ClearC Redline Discord is planned. **The only real link will be on this page.** Until you see it here, any server using our name is not ours.
+No Discord? Open an [issue](https://github.com/louisvmargiela/clearc-redline/issues) and say what happened. Anyone can read both, so keep private info out.
+
+**The link above is the only real one.** Any other server using our name is not ours.
 
 <h2><img src="images/head-build-it.svg" width="100%" alt="Build it yourself"></h2>
 
